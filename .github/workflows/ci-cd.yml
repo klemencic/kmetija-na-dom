@@ -1,0 +1,217 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# pri PR prekinemo zastarele zagone; na main ne (deploy naj se izvede do konca) #
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.10"
+  NODE_VERSION: "22"
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Namesti orodja (Python)
+        run: pip install -r backend/requirements-dev.txt
+
+      - name: Backend – ruff check
+        run: ruff check --output-format=github .
+
+      - name: Backend – ruff format --check
+        run: ruff format --check .
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Namesti orodja (Node)
+        run: npm ci
+
+      - name: Frontend – djlint (Jinja predloge)
+        run: djlint frontend --lint
+
+      - name: Frontend – stylelint (CSS)
+        run: npm run lint:css
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Backend – namesti odvisnosti
+        run: pip install -r backend/requirements.txt
+
+      - name: Backend – prevajanje in zagon aplikacije
+        working-directory: backend
+        run: |
+          python -m compileall -q .
+          python -c "from app import create_app; create_app({'SQLALCHEMY_DATABASE_URI': 'sqlite://', 'SECRET_KEY': 'ci'})"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Backend – Docker slika
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          tags: kmetija-backend:${{ github.sha }}
+          outputs: type=docker,dest=${{ runner.temp }}/kmetija-backend.tar
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Frontend – Docker slika (nginx + statične datoteke)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          tags: kmetija-frontend:${{ github.sha }}
+          outputs: type=docker,dest=${{ runner.temp }}/kmetija-frontend.tar
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Shrani sliki kot artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-images
+          path: ${{ runner.temp }}/kmetija-*.tar
+          retention-days: 7
+          if-no-files-found: error
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: kmetija_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/kmetija_test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Namesti odvisnosti
+        run: pip install -r backend/requirements-dev.txt
+
+      - name: Testi backend + frontend (pytest) s pokritostjo
+        run: >-
+          pytest
+          --cov --cov-report=term --cov-report=xml --cov-report=html
+          --junitxml=test-results.xml
+
+      - name: Shrani poročilo o pokritosti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            htmlcov/
+            test-results.xml
+          retention-days: 14
+
+  deploy:
+    name: deploy
+    needs: [lint, build, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.FRONTEND_URL }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Prenesi sliki iz joba build
+        uses: actions/download-artifact@v5
+        with:
+          name: docker-images
+          path: ${{ runner.temp }}/images
+
+      - name: Naloži sliki
+        run: |
+          docker load -i "$RUNNER_TEMP/images/kmetija-backend.tar"
+          docker load -i "$RUNNER_TEMP/images/kmetija-frontend.tar"
+
+      - name: Prijava v GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Objavi sliki (ghcr.io)
+        id: slike
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          for DEL in backend frontend; do
+            CILJ="ghcr.io/$OWNER/kmetija-na-dom-$DEL"
+            docker tag "kmetija-$DEL:$GITHUB_SHA" "$CILJ:$GITHUB_SHA"
+            docker tag "kmetija-$DEL:$GITHUB_SHA" "$CILJ:latest"
+            docker push "$CILJ:$GITHUB_SHA"
+            docker push "$CILJ:latest"
+            echo "$DEL=$CILJ:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Namesti na Render (deploy hook z izbrano sliko)
+        env:
+          HOOK_BACKEND: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+          HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+          SLIKA_BACKEND: ${{ steps.slike.outputs.backend }}
+          SLIKA_FRONTEND: ${{ steps.slike.outputs.frontend }}
+        run: |
+          if [ -z "$HOOK_BACKEND" ] || [ -z "$HOOK_FRONTEND" ]; then
+            echo "::error::Manjka secret RENDER_DEPLOY_HOOK_BACKEND ali RENDER_DEPLOY_HOOK_FRONTEND v okolju production (glej README, razdelek CI/CD)."
+            exit 1
+          fi
+          sprozi() {
+            local slika
+            slika=$(jq -rn --arg v "$2" '$v|@uri')
+            curl --fail --silent --show-error -X POST "$1&imgURL=$slika" > /dev/null
+          }
+          sprozi "$HOOK_BACKEND" "$SLIKA_BACKEND"
+          sprozi "$HOOK_FRONTEND" "$SLIKA_FRONTEND"
+          echo "Namestitev sprožena: $SLIKA_BACKEND, $SLIKA_FRONTEND" >> "$GITHUB_STEP_SUMMARY"
