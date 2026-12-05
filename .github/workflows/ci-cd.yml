@@ -29,10 +29,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
+          cache-dependency-path: |
+            backend/requirements-dev.txt
+            mcp-server/requirements.txt
 
       - name: Namesti orodja (Python)
-        run: pip install -r backend/requirements-dev.txt
+        run: pip install -r backend/requirements-dev.txt -r mcp-server/requirements.txt
 
       - name: Backend – ruff check
         run: ruff check --output-format=github .
@@ -131,12 +133,14 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
+          cache-dependency-path: |
+            backend/requirements-dev.txt
+            mcp-server/requirements.txt
 
       - name: Namesti odvisnosti
-        run: pip install -r backend/requirements-dev.txt
+        run: pip install -r backend/requirements-dev.txt -r mcp-server/requirements.txt
 
-      - name: Testi backend + frontend (pytest) s pokritostjo
+      - name: Testi backend + frontend + MCP strežnik (pytest) s pokritostjo
         run: >-
           pytest
           --cov --cov-report=term --cov-report=xml --cov-report=html
