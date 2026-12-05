@@ -6,6 +6,7 @@ from flask import Flask, redirect, render_template, url_for
 from flask_login import LoginManager
 
 from auth import auth, zgosti_geslo
+from certifikati import certifikati
 from inventar import inventar
 from katalog import katalog
 from kmet_narocila import kmet_narocila
@@ -96,6 +97,7 @@ def create_app(nastavitve=None):
     app.register_blueprint(ocene)
     app.register_blueprint(kmetije)
     app.register_blueprint(porocila)
+    app.register_blueprint(certifikati)
 
     # filtri za predloge #
     app.add_template_filter(evro, "evro")
