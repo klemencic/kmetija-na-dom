@@ -41,6 +41,13 @@
     - količina (naročena količina tega izdelka v enoti izdelka)
     - cena_na_enoto (cena izdelka ob oddaji naročila, da kasnejša sprememba cene ne spremeni preteklih naročil)
 
+6) Certifikat (Certificate)
+    - id (PK)
+    - kmetija_id (FK -> povezano s tabelo Kmetija)
+    - naziv (enoličen znotraj kmetije, do 150 znakov)
+    - opis
+    - datum_dodajanja
+
 ## Stanja naročila
 
 čaka na potrditev → potrjeno / zavrnjeno → v pripravi → za prevzem → zaprto
@@ -59,5 +66,6 @@
 | Uporabnik (kupec) | 1 : N | Naročilo |
 | Naročilo | 1 : N | Naročilo Izdelek |
 | Izdelek | 1 : N | Naročilo Izdelek |
+| Kmetija | 1 : N | Certifikat |
 
 Naročilo in Izdelek sta tako povezana v relaciji M : N preko vmesne tabele Naročilo Izdelek.
