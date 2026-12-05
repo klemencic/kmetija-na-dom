@@ -94,12 +94,14 @@ class Tovarna:
             db.session.commit()
             return i.id
 
-    def narocilo(self, kupec_id, kmetija_id, postavke, status="caka-na-potrditev", datum=None):
-        """postavke: seznam (izdelek_id, kolicina)."""
+    def narocilo(self, kupec_id, kmetija_id, postavke, status="caka-na-potrditev", datum=None, datum_zaprtja=None):
+        """postavke: seznam (izdelek_id, kolicina). datum_zaprtja: fiksen datetime (za poročila)."""
         with self.app.app_context():
             n = Narocilo(kupec_id=kupec_id, kmetija_id=kmetija_id, status=status, skupni_znesek=Decimal("0"))
             if datum is not None:
                 n.datum_narocila = datum
+            if datum_zaprtja is not None:
+                n.datum_zaprtja = datum_zaprtja
             for izdelek_id, kolicina in postavke:
                 izdelek = db.session.get(Izdelek, izdelek_id)
                 kolicina = Decimal(str(kolicina))
