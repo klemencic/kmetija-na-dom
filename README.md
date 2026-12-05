@@ -27,6 +27,8 @@ Za dostop in uporabo celotne spletne aplikacije so potrebni naslednji koraki:
 
 Pregled projekta ob prevzemu: [`docs/07-pregled-projekta.md`](docs/07-pregled-projekta.md).
 
+Kmetovalec ima na voljo tudi **poročila o prodaji** (`/kmetovalec/porocila`, US-07, [specifikacija 001](docs/specs/001-porocila-prodaje/spec.md)).
+
 ### Razvoj, lint in testi
 
 ```bash
@@ -70,3 +72,36 @@ Odločitev je opisana v [ADR 0007](docs/adr/0007-ci-cd.md). Veja `main` je zaš�
 4. Ponovno zaženite job `deploy` (*Actions → Re-run jobs*).
 
 Javni URL aplikacije: *(dopolnite po prvi namestitvi)*
+
+### Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **[Claude Code](https://docs.claude.com/en/docs/claude-code)** (Anthropic).
+
+**Zagon**
+
+```bash
+# enkratna priprava okolja (agent sam poganja lint in teste iz .venv)
+python -m venv .venv && .venv/Scripts/pip install -r backend/requirements-dev.txt && npm ci
+
+# žeton za MCP strežnik github (ne zapisujte ga v datoteke)
+export GITHUB_PERSONAL_ACCESS_TOKEN=$(gh auth token)
+
+claude          # v korenu repozitorija; ob prvem zagonu potrdite zaupanje mapi in strežnik iz .mcp.json
+```
+
+Claude Code je na voljo tudi kot razširitev za VS Code. Za MCP strežnik mora teči Docker.
+
+**Datoteke za agenta**
+
+| Datoteka | Namen |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | glavna navodila: ukazi, struktura, dokumentacija, konvencije, prepovedane spremembe, varnost |
+| [`CLAUDE.md`](CLAUDE.md) | za Claude Code: uvozi `AGENTS.md` (`@AGENTS.md`) |
+| [`.claude/settings.json`](.claude/settings.json) | dovoljenja (`allow` / `ask` / `deny`) in hook `PostToolUse` |
+| [`.claude/hooks/lint_spremenjeno.py`](.claude/hooks/lint_spremenjeno.py) | po urejanju datoteke zažene ruff / djlint / stylelint in napake vrne agentu |
+| [`.claude/skills/nova-stran/`](.claude/skills/nova-stran/SKILL.md) | skill: nova stran (Blueprint + predloga + meni + testi), s predlogama `blueprint.py` in `predloga.html` |
+| [`.claude/skills/pisanje-testov/`](.claude/skills/pisanje-testov/SKILL.md) | skill: testi po konvencijah projekta (fixture, SQLite/PostgreSQL) |
+| [`.claude/skills/nov-adr/`](.claude/skills/nov-adr/SKILL.md) | skill: nov ADR po predlogi |
+| [`.mcp.json`](.mcp.json) | MCP strežnik `github` (Docker, žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| [`docs/specs/001-porocila-prodaje/`](docs/specs/001-porocila-prodaje/) | primer specifikacijskega toka: `spec.md` → `plan.md` → `tasks.md` |
+| [`docs/adr/`](docs/adr/), [`docs/05-uporabniske-zgodbe.md`](docs/05-uporabniske-zgodbe.md), [`docs/wireframes/`](docs/wireframes/) | kontekst, ki ga agent prebere pred delom (glej tabelo v `AGENTS.md`) |
