@@ -46,11 +46,31 @@ def _moj_izdelek(izdelek_id):
     return izdelek
 
 
-def _preberi_stevilo(besedilo):
+def preberi_stevilo(besedilo):
     try:
         return Decimal(besedilo.replace(",", "."))
     except (InvalidOperation, AttributeError):
         return None
+
+
+def napaka_cene(cena):
+    """Vrne besedilo napake ali None. Uporablja ga tudi API."""
+    if cena is None or not cena.is_finite() or cena < 0:
+        return "Cena mora biti število, večje ali enako 0."
+    if cena != cena.quantize(Decimal("0.01")):
+        return "Cena ima lahko največ dve decimalki."
+    return None
+
+
+def napaka_zaloge(zaloga, enota):
+    """Vrne besedilo napake ali None. Uporablja ga tudi API."""
+    if zaloga is None or not zaloga.is_finite() or zaloga < 0:
+        return "Zaloga mora biti število, večje ali enako 0."
+    if enota == "kos" and zaloga != zaloga.to_integral_value():
+        return "Pri enoti kos mora biti zaloga celo število."
+    if zaloga != zaloga.quantize(Decimal("0.001")):
+        return "Zaloga ima lahko največ tri decimalke."
+    return None
 
 
 def _preberi_obrazec():
@@ -74,19 +94,11 @@ def _preberi_obrazec():
     if podatki["enota"] not in ENOTE:
         napake.append("Izberite enoto količine.")
 
-    cena = _preberi_stevilo(podatki["cena"])
-    if cena is None or not cena.is_finite() or cena < 0:
-        napake.append("Cena mora biti število, večje ali enako 0.")
-    elif cena != cena.quantize(Decimal("0.01")):
-        napake.append("Cena ima lahko največ dve decimalki.")
+    cena = preberi_stevilo(podatki["cena"])
+    napake += [n for n in [napaka_cene(cena)] if n]
 
-    zaloga = _preberi_stevilo(podatki["zaloga"])
-    if zaloga is None or not zaloga.is_finite() or zaloga < 0:
-        napake.append("Zaloga mora biti število, večje ali enako 0.")
-    elif podatki["enota"] == "kos" and zaloga != zaloga.to_integral_value():
-        napake.append("Pri enoti kos mora biti zaloga celo število.")
-    elif zaloga != zaloga.quantize(Decimal("0.001")):
-        napake.append("Zaloga ima lahko največ tri decimalke.")
+    zaloga = preberi_stevilo(podatki["zaloga"])
+    napake += [n for n in [napaka_zaloge(zaloga, podatki["enota"])] if n]
 
     podatki["_cena"] = cena
     podatki["_zaloga"] = zaloga

@@ -19,6 +19,30 @@ def _decimalno(besedilo):
     return vrednost if vrednost.is_finite() and vrednost >= 0 else None
 
 
+def filtriraj_izdelke(filtri, kmetija=None):
+    """Aktivni izdelki z zalogo po filtrih (iskanje, kategorija, tip, cena_od, cena_do). Uporablja ga tudi API."""
+    poizvedba = Izdelek.query.join(Kmetija).filter(Izdelek.aktiven.is_(True), Izdelek.zaloga > 0)
+
+    if kmetija is not None:
+        poizvedba = poizvedba.filter(Izdelek.kmetija_id == kmetija.id)
+    if filtri.get("iskanje"):
+        vzorec = f"%{filtri['iskanje']}%"
+        poizvedba = poizvedba.filter(Izdelek.naziv.ilike(vzorec) | Izdelek.opis.ilike(vzorec))
+    if filtri.get("kategorija") in KATEGORIJE:
+        poizvedba = poizvedba.filter(Izdelek.kategorija == filtri["kategorija"])
+    if filtri.get("tip") in TIPI_KMETIJE:
+        poizvedba = poizvedba.filter(Kmetija.tip == filtri["tip"])
+
+    cena_od = _decimalno(filtri.get("cena_od", ""))
+    cena_do = _decimalno(filtri.get("cena_do", ""))
+    if cena_od is not None:
+        poizvedba = poizvedba.filter(Izdelek.cena >= cena_od)
+    if cena_do is not None:
+        poizvedba = poizvedba.filter(Izdelek.cena <= cena_do)
+
+    return poizvedba.order_by(Izdelek.naziv).all()
+
+
 # katalog #
 @katalog.route("/izdelki")
 @login_required
@@ -36,27 +60,7 @@ def izdelki():
     }
 
     kmetija = db.session.get(Kmetija, int(filtri["kmetija_id"])) if filtri["kmetija_id"].isdigit() else None
-
-    poizvedba = Izdelek.query.join(Kmetija).filter(Izdelek.aktiven.is_(True), Izdelek.zaloga > 0)
-
-    if kmetija is not None:
-        poizvedba = poizvedba.filter(Izdelek.kmetija_id == kmetija.id)
-    if filtri["iskanje"]:
-        vzorec = f"%{filtri['iskanje']}%"
-        poizvedba = poizvedba.filter(Izdelek.naziv.ilike(vzorec) | Izdelek.opis.ilike(vzorec))
-    if filtri["kategorija"] in KATEGORIJE:
-        poizvedba = poizvedba.filter(Izdelek.kategorija == filtri["kategorija"])
-    if filtri["tip"] in TIPI_KMETIJE:
-        poizvedba = poizvedba.filter(Kmetija.tip == filtri["tip"])
-
-    cena_od = _decimalno(filtri["cena_od"])
-    cena_do = _decimalno(filtri["cena_do"])
-    if cena_od is not None:
-        poizvedba = poizvedba.filter(Izdelek.cena >= cena_od)
-    if cena_do is not None:
-        poizvedba = poizvedba.filter(Izdelek.cena <= cena_do)
-
-    rezultati = poizvedba.order_by(Izdelek.naziv).all()
+    rezultati = filtriraj_izdelke(filtri, kmetija)
 
     razdalje = {}
     kraj = db.session.get(Kraj, int(filtri["kraj_id"])) if filtri["kraj_id"].isdigit() else None

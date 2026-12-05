@@ -15,6 +15,24 @@ GUMBI_PREHODOV = {
 }
 
 
+def spremeni_stanje_narocila(narocilo, novo):
+    """Izvede dovoljen prehod stanja in commit; vrne besedilo napake ali None. Uporablja ga tudi API.
+    Naročilo naj bo zaklenjeno (with_for_update)."""
+    if novo not in DOVOLJENI_PREHODI[narocilo.status]:
+        db.session.rollback()
+        return f'Iz stanja "{STANJA_IMENA[narocilo.status]}" ni mogoče preiti v izbrano stanje.'
+
+    narocilo.status = novo
+    if novo == "zavrnjeno":
+        for postavka in narocilo.postavke:
+            postavka.izdelek.zaloga += postavka.kolicina
+    elif novo == "zaprto":
+        narocilo.datum_zaprtja = db.func.now()
+
+    db.session.commit()
+    return None
+
+
 def _id_moje_kmetije():
     if current_user.kmetija is None:
         abort(403)
@@ -58,20 +76,10 @@ def spremeni_stanje(narocilo_id):
     narocilo = _moje_narocilo(narocilo_id, zakleni=True)
     novo = request.form.get("stanje", "")
 
-    if novo not in DOVOLJENI_PREHODI[narocilo.status]:
-        db.session.rollback()
-        flash(f'Iz stanja "{STANJA_IMENA[narocilo.status]}" ni mogoče preiti v izbrano stanje.')
+    napaka = spremeni_stanje_narocila(narocilo, novo)
+    if napaka:
+        flash(napaka)
         return redirect(url_for("kmet_narocila.podrobnosti", narocilo_id=narocilo.id))
-
-    narocilo.status = novo
-
-    if novo == "zavrnjeno":
-        for postavka in narocilo.postavke:
-            postavka.izdelek.zaloga += postavka.kolicina
-    elif novo == "zaprto":
-        narocilo.datum_zaprtja = db.func.now()
-
-    db.session.commit()
 
     flash(f'Stanje naročila št. {narocilo.id} je zdaj "{STANJA_IMENA[novo]}".')
     return redirect(url_for("kmet_narocila.podrobnosti", narocilo_id=narocilo.id))
