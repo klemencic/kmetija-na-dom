@@ -434,3 +434,37 @@ body:has(.vstopna-ozadje) {
         overflow-x: auto;
     }
 }
+
+/* poročila kmetovalca */
+.porocilo-glava {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.porocilo-obdobje {
+    flex: 1 1 320px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.porocilo-obdobje div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.porocilo-kartica {
+    flex: 0 1 260px;
+    padding: 16px;
+    border: 1px solid #ccc;
+}
+
+.porocilo-znesek {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
