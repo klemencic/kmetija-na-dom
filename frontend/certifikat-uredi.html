@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sl">
+    <head>
+        <title>Uredi certifikat - Kmetija na dom</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header class="glava">
+            <h1>Kmetija na dom</h1>
+            <nav class="glava-meni">
+                <a href="/odjava">Odjava</a>
+            </nav>
+        </header>
+
+        <div class="postavitev">
+            <nav class="stranski-meni">
+                <h2>Moja kmetija</h2>
+                <ul>
+                    <li><a href="/kmetije/{{ current_user.kmetija.id }}">Javni profil</a></li>
+                    <li><a href="/inventar">Inventar</a></li>
+                    <li><a href="/kmetovalec/narocila">Naročila</a></li>
+                    <li><a href="/kmetovalec/porocila">Poročila</a></li>
+                    <li><a href="/kmetovalec/certifikati">Certifikati</a></li>
+                </ul>
+            </nav>
+
+            <main class="vsebina">
+                <h2>Uredi certifikat</h2>
+
+                {% if napake %}
+                <div class="sporocilo">
+                    <ul>
+                        {% for napaka in napake %}
+                        <li>{{ napaka }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form action="/kmetovalec/certifikati/{{ certifikat.id }}/uredi" method="post">
+                    <div class="polje">
+                        <label for="naziv">Naziv certifikata</label>
+                        <input type="text" id="naziv" name="naziv" maxlength="150" value="{{ podatki.naziv }}" required>
+                    </div>
+
+                    <div class="polje">
+                        <label for="opis">Opis</label>
+                        <textarea id="opis" name="opis" rows="4" maxlength="2000" required>{{ podatki.opis }}</textarea>
+                    </div>
+
+                    <div class="gumbi">
+                        <button type="submit">Shrani spremembe</button>
+                        <a href="/kmetovalec/certifikati">Prekliči</a>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </body>
+</html>

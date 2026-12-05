@@ -32,6 +32,7 @@ def _kmetija(**polja):
         "kraj_id": 1,
         "tip": "ekoloska",
         "informacije": None,
+        "certifikati": [],
     }
     privzeto.update(polja)
     return SimpleNamespace(**privzeto)
@@ -185,3 +186,54 @@ def test_povezava_porocila_v_meniju_vseh_strani_kmetovalca():
     assert len(strani_kmetovalca) >= 8
     for pot in strani_kmetovalca:
         assert 'href="/kmetovalec/porocila"' in pot.read_text(encoding="utf-8"), pot.name
+
+
+# certifikati (specifikacija 002) #
+def test_seznam_certifikatov_in_prazno_stanje(app):
+    certifikat = SimpleNamespace(id=3, naziv="Ekološka pridelava", opis="Zveza ekoloških kmetov")
+    poln = _izris(
+        app, "certifikati.html", current_user=_kmet_s_kmetijo(), certifikati=[certifikat], podatki={}, napake=[]
+    )
+    prazen = _izris(app, "certifikati.html", current_user=_kmet_s_kmetijo(), certifikati=[], podatki={}, napake=[])
+
+    assert "Ekološka pridelava" in poln
+    assert 'href="/kmetovalec/certifikati/3/uredi"' in poln
+    assert "Kmetija še nima certifikatov." in prazen
+
+
+def test_obrazec_certifikata_ohrani_vnos_in_prikaze_napake(app):
+    html = _izris(
+        app,
+        "certifikati.html",
+        current_user=_kmet_s_kmetijo(),
+        certifikati=[],
+        podatki={"naziv": "Bio", "opis": ""},
+        napake=["Vnesite opis certifikata."],
+    )
+
+    assert 'value="Bio"' in html
+    assert "Vnesite opis certifikata." in html
+
+
+def test_profil_kmetije_prikaze_certifikate(app):
+    certifikat = SimpleNamespace(naziv="Zaščitena označba porekla", opis="Kraški pršut")
+    html = _izris(
+        app,
+        "kmetija.html",
+        current_user=_kupec(),
+        kmetija=_kmetija(certifikati=[certifikat]),
+        ocene=[],
+        povprecna_ocena=None,
+        stevilo_ocen=0,
+    )
+
+    assert "Certifikati kakovosti" in html
+    assert "Zaščitena označba porekla" in html
+
+
+def test_povezava_certifikati_v_meniju_vseh_strani_kmetovalca():
+    strani_kmetovalca = [p for p in FRONTEND.glob("*.html") if 'href="/inventar"' in p.read_text(encoding="utf-8")]
+
+    assert len(strani_kmetovalca) >= 11
+    for pot in strani_kmetovalca:
+        assert 'href="/kmetovalec/certifikati"' in pot.read_text(encoding="utf-8"), pot.name

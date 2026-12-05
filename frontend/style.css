@@ -468,3 +468,20 @@ body:has(.vstopna-ozadje) {
     font-size: 1.6rem;
     font-weight: bold;
 }
+
+/* certifikati kakovosti */
+.certifikat-obrazec,
+.kmetija-certifikati {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #ccc;
+}
+
+.certifikat {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.certifikat-naziv {
+    font-weight: bold;
+}
