@@ -60,7 +60,7 @@ def spremeni_stanje(narocilo_id):
 
     if novo not in DOVOLJENI_PREHODI[narocilo.status]:
         db.session.rollback()
-        flash(f"Iz stanja \"{STANJA_IMENA[narocilo.status]}\" ni mogoče preiti v izbrano stanje.")
+        flash(f'Iz stanja "{STANJA_IMENA[narocilo.status]}" ni mogoče preiti v izbrano stanje.')
         return redirect(url_for("kmet_narocila.podrobnosti", narocilo_id=narocilo.id))
 
     narocilo.status = novo
@@ -73,5 +73,5 @@ def spremeni_stanje(narocilo_id):
 
     db.session.commit()
 
-    flash(f"Stanje naročila št. {narocilo.id} je zdaj \"{STANJA_IMENA[novo]}\".")
+    flash(f'Stanje naročila št. {narocilo.id} je zdaj "{STANJA_IMENA[novo]}".')
     return redirect(url_for("kmet_narocila.podrobnosti", narocilo_id=narocilo.id))

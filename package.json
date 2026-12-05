@@ -1,0 +1,13 @@
+{
+  "name": "kmetija-na-dom-frontend",
+  "private": true,
+  "description": "Orodja za lint frontenda (CSS). Predloge Jinja preverja djlint (glej pyproject.toml).",
+  "scripts": {
+    "lint:css": "stylelint \"frontend/**/*.css\"",
+    "lint:css:fix": "stylelint \"frontend/**/*.css\" --fix"
+  },
+  "devDependencies": {
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
+  }
+}

@@ -19,8 +19,7 @@ def seznam():
     ocene = {
         kmetija_id: (povprecje, stevilo)
         for kmetija_id, povprecje, stevilo in db.session.execute(
-            db.select(Ocena.kmetija_id, db.func.avg(Ocena.ocena), db.func.count(Ocena.id))
-            .group_by(Ocena.kmetija_id)
+            db.select(Ocena.kmetija_id, db.func.avg(Ocena.ocena), db.func.count(Ocena.id)).group_by(Ocena.kmetija_id)
         )
     }
 

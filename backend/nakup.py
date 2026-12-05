@@ -41,7 +41,8 @@ def _napaka_kolicine(izdelek, kolicina):
         return "Vnesite količino, večjo od 0."
     korak = Decimal("1") if izdelek.enota == "kos" else Decimal("0.5")
     if kolicina % korak != 0:
-        return f"Količina za {izdelek.naziv} mora biti večkratnik {str(korak.normalize()).replace('.', ',')} {izdelek.enota}."
+        korak_besedilo = str(korak.normalize()).replace(".", ",")
+        return f"Količina za {izdelek.naziv} mora biti večkratnik {korak_besedilo} {izdelek.enota}."
     if kolicina > izdelek.zaloga:
         return f"Količina za {izdelek.naziv} presega trenutno zalogo ({izdelek.zaloga.normalize()} {izdelek.enota})."
     return None
@@ -62,9 +63,14 @@ def _postavke_kosarice():
 
         kolicina = Decimal(kolicina_niz)
         znesek = (izdelek.cena * kolicina).quantize(Decimal("0.01"))
-        blok = po_kmetijah.setdefault(izdelek.kmetija_id, {
-            "kmetija": izdelek.kmetija, "postavke": [], "vmesna_vsota": Decimal("0"),
-        })
+        blok = po_kmetijah.setdefault(
+            izdelek.kmetija_id,
+            {
+                "kmetija": izdelek.kmetija,
+                "postavke": [],
+                "vmesna_vsota": Decimal("0"),
+            },
+        )
         blok["postavke"].append({"izdelek": izdelek, "kolicina": kolicina, "skupaj": znesek})
         blok["vmesna_vsota"] += znesek
         skupaj += znesek
@@ -155,12 +161,7 @@ def oddaj_narocilo():
         return redirect(url_for("nakup.kosarica"))
 
     # zaklep zaloge #
-    izdelki = (
-        Izdelek.query
-        .filter(Izdelek.id.in_([int(i) for i in kosarica]))
-        .with_for_update()
-        .all()
-    )
+    izdelki = Izdelek.query.filter(Izdelek.id.in_([int(i) for i in kosarica])).with_for_update().all()
     izdelki = {str(i.id): i for i in izdelki}
 
     napake = []
@@ -212,10 +213,7 @@ def oddaj_narocilo():
 def narocilo_oddano():
     idji = session.get("oddana_narocila", [])
     narocila = (
-        Narocilo.query
-        .filter(Narocilo.id.in_(idji), Narocilo.kupec_id == current_user.id)
-        .order_by(Narocilo.id)
-        .all()
+        Narocilo.query.filter(Narocilo.id.in_(idji), Narocilo.kupec_id == current_user.id).order_by(Narocilo.id).all()
     )
     if not narocila:
         return redirect(url_for("nakup.kosarica"))

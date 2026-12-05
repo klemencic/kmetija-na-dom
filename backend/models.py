@@ -61,9 +61,7 @@ class Uporabnik(UserMixin, db.Model):
     kmetija = db.relationship("Kmetija", back_populates="kmetovalec", uselist=False)
     narocila = db.relationship("Narocilo", back_populates="kupec")
 
-    __table_args__ = (
-        db.CheckConstraint(_v_seznamu("vloga", VLOGE), name="ck_uporabnik_vloga"),
-    )
+    __table_args__ = (db.CheckConstraint(_v_seznamu("vloga", VLOGE), name="ck_uporabnik_vloga"),)
 
 
 class Kraj(db.Model):
@@ -110,9 +108,7 @@ class Kmetija(db.Model):
     narocila = db.relationship("Narocilo", back_populates="kmetija")
     ocene = db.relationship("Ocena", back_populates="kmetija")
 
-    __table_args__ = (
-        db.CheckConstraint(_v_seznamu("tip", TIPI_KMETIJE), name="ck_kmetija_tip"),
-    )
+    __table_args__ = (db.CheckConstraint(_v_seznamu("tip", TIPI_KMETIJE), name="ck_kmetija_tip"),)
 
 
 class Izdelek(db.Model):
@@ -195,6 +191,4 @@ class Ocena(db.Model):
     kupec = db.relationship("Uporabnik")
     kmetija = db.relationship("Kmetija", back_populates="ocene")
 
-    __table_args__ = (
-        db.CheckConstraint("ocena BETWEEN 1 AND 5", name="ck_ocena_vrednost"),
-    )
+    __table_args__ = (db.CheckConstraint("ocena BETWEEN 1 AND 5", name="ck_ocena_vrednost"),)

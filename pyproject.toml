@@ -1,0 +1,42 @@
+[project]
+name = "kmetija-na-dom"
+version = "1.0.0"
+description = "Spletna aplikacija, ki neposredno poveže kmete s kupci."
+requires-python = ">=3.10"
+
+# ruff: lint in formatter za backend (Python) #
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "auth", "inventar", "katalog", "kmet_narocila", "kmetije", "models", "nakup", "ocene", "porocila", "razdalje", "seme"]
+
+# djlint: lint za Jinja predloge (frontend) #
+[tool.djlint]
+profile = "jinja"
+indent = 4
+# J018: povezave pišemo kot poti (/kmetije), ne z url_for — dogovor projekta
+# H030/H031: meta description/keywords nista potrebna za aplikacijo za prijavljene uporabnike
+ignore = "H030,H031,J018"
+
+# pytest + pokritost #
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "frontend/tests"]
+pythonpath = ["backend"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore:Dialect sqlite\\+pysqlite does \\*not\\* support Decimal objects natively:sqlalchemy.exc.SAWarning",
+]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

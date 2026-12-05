@@ -364,6 +364,7 @@ body:has(.vstopna-ozadje) {
     from {
         opacity: 0;
     }
+
     to {
         opacity: 1;
     }
@@ -373,14 +374,11 @@ body:has(.vstopna-ozadje) {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgb(0 0 0 / 40%);
 }
 
 .vstopna {
     color: #fff;
-}
-
-.vstopna {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -408,7 +406,7 @@ body:has(.vstopna-ozadje) {
 }
 
 /* ozki zasloni */
-@media (max-width: 800px) {
+@media (width <= 800px) {
     .postavitev,
     .katalog-postavitev,
     .izdelek-postavitev,
