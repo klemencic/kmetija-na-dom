@@ -35,7 +35,7 @@ class Porocilo:
 
 
 # obdobje #
-def _preberi_obdobje(args, danes=None):
+def preberi_obdobje(args, danes=None):
     """Vrne (od, do, napake). Brez parametrov: zadnjih 30 dni do danes (oba dneva vključena)."""
     danes = danes or date.today()
     besedilo_od = args.get("od", "").strip()
@@ -97,7 +97,7 @@ def prikaz():
     if kmetija is None:
         abort(403)
 
-    od, do, napake = _preberi_obdobje(request.args)
+    od, do, napake = preberi_obdobje(request.args)
     porocilo = None if napake else izracunaj_porocilo(kmetija.id, od, do)
 
     return render_template(

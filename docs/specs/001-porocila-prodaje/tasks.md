@@ -4,7 +4,7 @@ Vhod: [`plan.md`](plan.md). Naloge izvajaj po vrsti; po vsaki poženi teste. Odk
 
 ## T1 – Izračun poročila (backend, brez HTTP)
 - [x] T1.1 `backend/porocila.py`: dataclassa `VrsticaIzdelka`, `Porocilo`; funkcija `izracunaj_porocilo(kmetija_id, od, do)` (Z2, Z3, Z6–Z8)
-- [x] T1.2 `_preberi_obdobje(args, danes)` s privzetim obdobjem in napakami (Z4, Z5)
+- [x] T1.2 `preberi_obdobje(args, danes)` s privzetim obdobjem in napakami (Z4, Z5)
 - [x] T1.3 Testi funkcij: zaprta/nezaprta, tuja kmetija, meje obdobja, enote ločeno, razvrstitev in delež, cena ob oddaji, odstranjen izdelek, prazno obdobje, privzeto in neveljavno obdobje
 
 ## T2 – Pot in registracija
