@@ -38,3 +38,5 @@ Ni skupne `base.html` – glava in meni se kopirata iz obstoječe predloge iste 
 - Povezava v meniju dodana le v eno predlogo.
 - `float` namesto `Decimal` → napačno zaokroževanje zneskov.
 - Datumski filter »do« mora vključiti cel dan (`< do + 1 dan`).
+- Združevanje po nazivu namesto po `id` – dva izdelka imata lahko enako ime.
+- Wireframe: številke `WF-xx` ne sledijo seznamu v `06-wireframes.md` – odpri sliko in preveri naslov strani.
