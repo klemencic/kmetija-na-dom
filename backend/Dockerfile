@@ -1,22 +1,23 @@
+# Gradi se iz korena repozitorija: docker build -f backend/Dockerfile .
 FROM python:3.10-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FRONTEND_DIR=/app/frontend \
+    SLIKE_DIR=/app/slike \
+    PORT=5000
 
-WORKDIR /app
-
-# postgres #
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app/backend
 
 # python #
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# koda in predloge (Flask izrisuje Jinja predloge iz frontend/) #
+COPY backend/ .
+COPY frontend/ /app/frontend/
 
 EXPOSE 5000
 
-CMD ["python", "app.py"]
+# en proces (db.create_all ob zagonu ni varen za več vzporednih procesov), več niti #
+CMD gunicorn --bind 0.0.0.0:${PORT} --workers 1 --threads 4 --access-logfile - "app:create_app()"

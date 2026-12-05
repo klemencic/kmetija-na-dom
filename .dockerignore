@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.venv
+node_modules
+docs
+**/__pycache__
+**/.pytest_cache
+backend/tests
+backend/slike
+frontend/tests
+htmlcov
+coverage.xml
+.env
+.env.*
