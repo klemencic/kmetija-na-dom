@@ -20,7 +20,8 @@ npm ci                                     # stylelint za CSS
 | Lint frontend (Jinja) | `djlint frontend --lint` |
 | Lint frontend (CSS) | `npm run lint:css` |
 | Samodejni popravki | `ruff check --fix . && ruff format . && npm run lint:css:fix` |
-| Testi (backend + frontend) | `pytest` (SQLite v pomnilniku) |
+| Namestitev MCP strežnika (za teste) | `.venv/Scripts/pip install -r mcp-server/requirements.txt` |
+| Testi (backend + frontend + MCP) | `pytest` (SQLite v pomnilniku) |
 | Testi proti PostgreSQL | `TEST_DATABASE_URL=postgresql://user:geslo@localhost:5432/baza pytest` |
 | Pokritost | `pytest --cov` |
 
@@ -39,10 +40,14 @@ backend/            Flask aplikacija (en Blueprint na področje)
   nakup.py          košarica (v seji) in oddaja naročila
   kmet_narocila.py  kmetovalec: naročila in prehodi stanj
   ocene.py          ocene in javni profil kmetije
+  porocila.py       kmetovalec: poročila o prodaji (spec 001)
+  certifikati.py    kmetovalec: certifikati kakovosti (spec 002)
+  api.py            JSON API /api za MCP strežnik (seja, napake {"napaka": ...}); logiko kliče iz modulov zgoraj
   kmetije.py, razdalje.py (Dijkstra), seme.py (kraji in razdalje)
   tests/            pytest testi poti in poslovne logike
 frontend/           predloge Jinja (*.html), style.css, img/, nginx (Dockerfile, nginx.conf.template)
   tests/            testi izrisa predlog
+mcp-server/         MCP strežnik »kmetija« (streznik.py, tests/, README.md) – kliče /api
 conftest.py         skupne fixture: app, client, tovarna, prijavi, slika_png
 docs/               dokumentacija (glej spodaj)
 .github/workflows/  CI/CD (lint → build → test → deploy na Render)
@@ -95,7 +100,14 @@ docs/               dokumentacija (glej spodaj)
 
 ## MCP
 
-`.mcp.json` definira strežnik **github** (uradni `github-mcp-server` v Dockerju; nabori orodij: repos, pull_requests, actions).
+`.mcp.json` definira strežnika **kmetija** in **github**.
+
+**kmetija** (`mcp-server/`, zagon z `uv`): uporaba aplikacije v imenu računa agenta (kmetovalec) – inventar, zaloga, naročila,
+certifikati, poročila. Poverilnice `KMETIJA_EMAIL`, `KMETIJA_GESLO` (in `KMETIJA_API_URL`) iz okolja. Bralna orodja so dovoljena,
+pisalna zahtevajo potrditev. Podrobnosti: `mcp-server/README.md`.
+**Ko spreminjaš `/api` (`backend/api.py`), posodobi tudi orodja v `mcp-server/streznik.py`, njihove opise in teste.**
+
+**github** (uradni `github-mcp-server` v Dockerju; nabori orodij: repos, pull_requests, actions).
 Žeton prebere iz okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN` (npr. `export GITHUB_PERSONAL_ACCESS_TOKEN=$(gh auth token)`).
 Uporabi ga za branje PR-jev, stanja GitHub Actions in logov neuspelih jobov. Repozitorij: `klemencic/kmetija-na-dom` (fork; PR-ji gredo v `main` forka, **ne** v `leskovar02/…`).
 
@@ -105,4 +117,6 @@ Uporabi ga za branje PR-jev, stanja GitHub Actions in logov neuspelih jobov. Rep
 - Python lokalno mora biti 3.12 kot v CI; različice paketov so zaklenjene (SQLAlchemy 2.1 bi privzeto zahteval psycopg 3).
 - Ročni HTTP preizkusi na Windows (Git Bash): `curl --data-urlencode` kodira šumnike v cp1250, ne UTF-8 → uporabi Python (`urllib`/`httpx`).
 - Primerjava besedil brez velikih/malih črk s šumniki: v Pythonu s `casefold()`, ne s SQL `lower()` (SQLite pretvori le ASCII).
+- MCP SDK je **v2** (`mcp==2.3.0`): `from mcp.server.mcpserver import MCPServer` – `FastMCP` iz v1 ne obstaja več. Pred uporabo API preveri nameščeni paket.
+- `claude -p` (brez uporabnika) zavrne orodja iz `ask` – za demonstracijo jih uporabnik izrecno dovoli z `--allowedTools`.
 - `func.now()` vrne čas baze (PostgreSQL: Europe/Ljubljana, SQLite: UTC) – v testih uporabi `tovarna.zapri_v_bazi_pred(...)`.

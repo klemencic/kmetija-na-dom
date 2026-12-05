@@ -83,13 +83,14 @@ Projekt je pripravljen za delo s kodirnim agentom **[Claude Code](https://docs.c
 # enkratna priprava okolja (agent sam poganja lint in teste iz .venv)
 python -m venv .venv && .venv/Scripts/pip install -r backend/requirements-dev.txt && npm ci
 
-# žeton za MCP strežnik github (ne zapisujte ga v datoteke)
+# žeton za MCP strežnik github in poverilnice računa agenta za strežnik kmetija (ne zapisujte jih v datoteke)
 export GITHUB_PERSONAL_ACCESS_TOKEN=$(gh auth token)
+export KMETIJA_EMAIL=agent@kmetija.local KMETIJA_GESLO='<geslo agenta>'   # glej mcp-server/README.md
 
 claude          # v korenu repozitorija; ob prvem zagonu potrdite zaupanje mapi in strežnik iz .mcp.json
 ```
 
-Claude Code je na voljo tudi kot razširitev za VS Code. Za MCP strežnik mora teči Docker.
+Claude Code je na voljo tudi kot razširitev za VS Code. Za strežnik `github` mora teči Docker, za `kmetija` pa [uv](https://docs.astral.sh/uv/) in aplikacija (lokalno ali Render).
 
 **Datoteke za agenta**
 
@@ -102,6 +103,7 @@ Claude Code je na voljo tudi kot razširitev za VS Code. Za MCP strežnik mora t
 | [`.claude/skills/nova-stran/`](.claude/skills/nova-stran/SKILL.md) | skill: nova stran (Blueprint + predloga + meni + testi), s predlogama `blueprint.py` in `predloga.html` |
 | [`.claude/skills/pisanje-testov/`](.claude/skills/pisanje-testov/SKILL.md) | skill: testi po konvencijah projekta (fixture, SQLite/PostgreSQL) |
 | [`.claude/skills/nov-adr/`](.claude/skills/nov-adr/SKILL.md) | skill: nov ADR po predlogi |
-| [`.mcp.json`](.mcp.json) | MCP strežnik `github` (Docker, žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`) |
-| [`docs/specs/001-porocila-prodaje/`](docs/specs/001-porocila-prodaje/) | primer specifikacijskega toka: `spec.md` → `plan.md` → `tasks.md` |
+| [`.mcp.json`](.mcp.json) | MCP strežnika `kmetija` (lasten, `mcp-server/`) in `github` (Docker, žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| [`mcp-server/`](mcp-server/README.md) | lasten MCP strežnik: agent prek JSON API (`/api`) uporablja aplikacijo – 7 orodij, 2 vira ([ADR 0008](docs/adr/0008-json-api-in-mcp-streznik.md)) |
+| [`docs/specs/`](docs/specs/) | specifikacijski tok `spec.md` → `plan.md` → `tasks.md`: 001 poročila o prodaji, 002 certifikati kakovosti |
 | [`docs/adr/`](docs/adr/), [`docs/05-uporabniske-zgodbe.md`](docs/05-uporabniske-zgodbe.md), [`docs/wireframes/`](docs/wireframes/) | kontekst, ki ga agent prebere pred delom (glej tabelo v `AGENTS.md`) |
