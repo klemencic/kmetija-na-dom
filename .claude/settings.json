@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(.venv/Scripts/python -m pytest:*)",
+      "Bash(.venv/bin/python -m pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(ruff format:*)",
+      "Bash(djlint frontend:*)",
+      "Bash(npm run lint:css:*)",
+      "Bash(npm ci)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run list:*)",
+      "Bash(docker compose up:*)",
+      "Bash(docker compose ps:*)",
+      "Bash(docker compose logs:*)",
+      "mcp__github__get_*",
+      "mcp__github__list_*",
+      "mcp__github__search_*"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(docker compose down -v:*)",
+      "Edit(.github/**)",
+      "Edit(docker-compose.yml)",
+      "Edit(**/Dockerfile)",
+      "Edit(frontend/nginx.conf.template)",
+      "Edit(backend/models.py)",
+      "Edit(backend/requirements*.txt)",
+      "Edit(package.json)",
+      "Edit(package-lock.json)",
+      "Edit(pyproject.toml)",
+      "Edit(.stylelintrc.json)",
+      "Edit(.mcp.json)",
+      "Edit(.claude/settings.json)",
+      "Edit(docs/adr/000[1-7]-*.md)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean -f:*)",
+      "Bash(git clean -fd:*)",
+      "Bash(cat .env:*)",
+      "Bash(printenv:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "for py in \"$CLAUDE_PROJECT_DIR/.venv/Scripts/python.exe\" \"$CLAUDE_PROJECT_DIR/.venv/bin/python\"; do if [ -x \"$py\" ]; then exec \"$py\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint_spremenjeno.py\"; fi; done; echo 'Hook lint: .venv ni najden, preskakujem (glej AGENTS.md, Namestitev).' >&2; exit 0",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

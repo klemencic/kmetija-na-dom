@@ -21,8 +21,8 @@ known-first-party = ["app", "auth", "inventar", "katalog", "kmet_narocila", "kme
 profile = "jinja"
 indent = 4
 # J018: povezave pišemo kot poti (/kmetije), ne z url_for — dogovor projekta
-# H030/H031: meta description/keywords nista potrebna za aplikacijo za prijavljene uporabnike
-ignore = "H030,H031,J018"
+# H030: meta description ni potreben za aplikacijo za prijavljene uporabnike
+ignore = "H030,J018"
 
 # pytest + pokritost #
 [tool.pytest.ini_options]
