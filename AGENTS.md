@@ -57,7 +57,7 @@ docs/               dokumentacija (glej spodaj)
 | `docs/02-funkcionalnosti-in-obseg.md` | odločaš, kaj je v obsegu in kaj sme posamezna vloga |
 | `docs/03-podatkovni-model.md` | spreminjaš modele ali poizvedbe (pozor: Kraj, Povezava in Ocena so samo v `models.py`) |
 | `docs/04-arhitektura-in-tehnoloski-sklad.md`, `docs/adr/` | uvajaš novo knjižnico, orodje ali arhitekturno spremembo → najprej preberi ADR-je, nato napiši novega (skill `nov-adr`) |
-| `docs/wireframes/WF-*.png` | delaš novo stran ali spreminjaš izgled. Številke ne sledijo vrstnemu redu v `06-wireframes.md` – odpri sliko. Npr. WF-07 moja naročila, WF-08 dodaj izdelek, WF-09 izdelek, WF-10 poročila |
+| `docs/wireframes/WF-*.png` | delaš novo stran ali spreminjaš izgled. Številke ne sledijo vrstnemu redu v `06-wireframes.md` – odpri sliko. Npr. WF-07 moja naročila, WF-08 dodaj izdelek, WF-09 izdelek, WF-10 poročila, WF11 inventar |
 | `docs/07-pregled-projekta.md` | potrebuješ znane pomanjkljivosti in tehnični dolg |
 | `docs/specs/NNN-*/` | delaš na funkcionalnosti po specifikaciji: `spec.md` → `plan.md` → `tasks.md` (odkljukaj opravljene naloge) |
 
@@ -103,4 +103,6 @@ Uporabi ga za branje PR-jev, stanja GitHub Actions in logov neuspelih jobov. Rep
 
 - Testni odjemalec ne sme deliti app contexta s testom (Flask-Login hrani uporabnika v `g`) → fixture `tovarna` vrača id-je.
 - Python lokalno mora biti 3.12 kot v CI; različice paketov so zaklenjene (SQLAlchemy 2.1 bi privzeto zahteval psycopg 3).
+- Ročni HTTP preizkusi na Windows (Git Bash): `curl --data-urlencode` kodira šumnike v cp1250, ne UTF-8 → uporabi Python (`urllib`/`httpx`).
+- Primerjava besedil brez velikih/malih črk s šumniki: v Pythonu s `casefold()`, ne s SQL `lower()` (SQLite pretvori le ASCII).
 - `func.now()` vrne čas baze (PostgreSQL: Europe/Ljubljana, SQLite: UTC) – v testih uporabi `tovarna.zapri_v_bazi_pred(...)`.
