@@ -57,7 +57,7 @@ docs/               dokumentacija (glej spodaj)
 | `docs/02-funkcionalnosti-in-obseg.md` | odločaš, kaj je v obsegu in kaj sme posamezna vloga |
 | `docs/03-podatkovni-model.md` | spreminjaš modele ali poizvedbe (pozor: Kraj, Povezava in Ocena so samo v `models.py`) |
 | `docs/04-arhitektura-in-tehnoloski-sklad.md`, `docs/adr/` | uvajaš novo knjižnico, orodje ali arhitekturno spremembo → najprej preberi ADR-je, nato napiši novega (skill `nov-adr`) |
-| `docs/06-wireframes.md`, `docs/wireframes/` | delaš novo stran ali spreminjaš izgled |
+| `docs/wireframes/WF-*.png` | delaš novo stran ali spreminjaš izgled. Številke ne sledijo vrstnemu redu v `06-wireframes.md` – odpri sliko. Npr. WF-07 moja naročila, WF-08 dodaj izdelek, WF-09 izdelek, WF-10 poročila |
 | `docs/07-pregled-projekta.md` | potrebuješ znane pomanjkljivosti in tehnični dolg |
 | `docs/specs/NNN-*/` | delaš na funkcionalnosti po specifikaciji: `spec.md` → `plan.md` → `tasks.md` (odkljukaj opravljene naloge) |
 
