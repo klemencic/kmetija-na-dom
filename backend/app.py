@@ -13,6 +13,7 @@ from kmetije import kmetije
 from models import KATEGORIJE_IMENA, STANJA_IMENA, Uporabnik, db
 from nakup import nakup
 from ocene import ocene
+from porocila import porocila
 from seme import napolni_kraje
 
 PRIVZETA_MAPA_FRONTENDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend")
@@ -37,6 +38,10 @@ def kolicina(vrednost):
 
 def datum(vrednost):
     return vrednost.strftime("%d. %m. %Y %H:%M") if vrednost else ""
+
+
+def odstotek(vrednost):
+    return f"{Decimal(vrednost):.1f}".replace(".", ",")
 
 
 def create_app(nastavitve=None):
@@ -90,11 +95,13 @@ def create_app(nastavitve=None):
     app.register_blueprint(kmet_narocila)
     app.register_blueprint(ocene)
     app.register_blueprint(kmetije)
+    app.register_blueprint(porocila)
 
     # filtri za predloge #
     app.add_template_filter(evro, "evro")
     app.add_template_filter(kolicina, "kolicina")
     app.add_template_filter(datum, "datum")
+    app.add_template_filter(odstotek, "odstotek")
     app.jinja_env.globals["KATEGORIJE_IMENA"] = KATEGORIJE_IMENA
     app.jinja_env.globals["STANJA_IMENA"] = STANJA_IMENA
 

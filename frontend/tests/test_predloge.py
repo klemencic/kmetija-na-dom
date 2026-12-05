@@ -2,7 +2,7 @@
 
 import pathlib
 import re
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -10,6 +10,7 @@ import pytest
 from flask import render_template
 
 from app import datum, evro, kolicina
+from porocila import Porocilo, VrsticaIzdelka
 
 FRONTEND = pathlib.Path(__file__).resolve().parents[1]
 
@@ -114,3 +115,73 @@ def test_slike_v_predlogah_imajo_alt_besedilo():
     for pot in FRONTEND.glob("*.html"):
         for img in re.findall(r"<img\b[^>]*>", pot.read_text(encoding="utf-8")):
             assert "alt=" in img, f"{pot.name}: {img}"
+
+
+# poročila kmetovalca (specifikacija 001) #
+def _porocilo(**polja):
+    privzeto = {
+        "od": date(2026, 10, 1),
+        "do": date(2026, 10, 20),
+        "stevilo_narocil": 28,
+        "prihodek": Decimal("348.60"),
+        "kolicine_po_enotah": {"kg": Decimal("179.6"), "kos": Decimal("12")},
+        "izdelki": [VrsticaIzdelka("Korenje", "kg", Decimal("55"), Decimal("132.00"), Decimal("37.9"))],
+    }
+    privzeto.update(polja)
+    return Porocilo(**privzeto)
+
+
+def _kmet_s_kmetijo():
+    return SimpleNamespace(is_authenticated=True, vloga="kmetovalec", kmetija=SimpleNamespace(id=7, naziv="Pri Novaku"))
+
+
+def test_porocilo_prikaze_kartici_in_tabelo(app):
+    html = _izris(
+        app, "kmetovalec-porocila.html", current_user=_kmet_s_kmetijo(), porocilo=_porocilo(), napake=[], od="", do=""
+    )
+
+    assert "348,60 €" in html
+    assert "28 zaprtih naročil" in html
+    assert "179,6 kg · 12 kos" in html
+    assert "<td>55 kg</td>" in html
+    assert "37,9 %" in html
+    assert "od 1. 10. 2026 do 20. 10. 2026" in html
+
+
+def test_porocilo_brez_prodaje(app):
+    html = _izris(
+        app,
+        "kmetovalec-porocila.html",
+        current_user=_kmet_s_kmetijo(),
+        porocilo=_porocilo(stevilo_narocil=0, prihodek=Decimal("0"), kolicine_po_enotah={}, izdelki=[]),
+        napake=[],
+        od="",
+        do="",
+    )
+
+    assert "V izbranem obdobju ni zaprtih naročil." in html
+    assert "0,00 €" in html
+
+
+def test_porocilo_z_napako_ne_prikaze_podatkov(app):
+    html = _izris(
+        app,
+        "kmetovalec-porocila.html",
+        current_user=_kmet_s_kmetijo(),
+        porocilo=None,
+        napake=["Datum mora biti v obliki LLLL-MM-DD."],
+        od="abc",
+        do="",
+    )
+
+    assert "Datum mora biti v obliki LLLL-MM-DD." in html
+    assert "Prodane količine" not in html
+    assert 'value="abc"' in html
+
+
+def test_povezava_porocila_v_meniju_vseh_strani_kmetovalca():
+    strani_kmetovalca = [p for p in FRONTEND.glob("*.html") if 'href="/inventar"' in p.read_text(encoding="utf-8")]
+
+    assert len(strani_kmetovalca) >= 8
+    for pot in strani_kmetovalca:
+        assert 'href="/kmetovalec/porocila"' in pot.read_text(encoding="utf-8"), pot.name

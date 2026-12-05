@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="sl">
+    <head>
+        <title>NASLOV - Kmetija na dom</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header class="glava">
+            <h1>Kmetija na dom</h1>
+            <nav class="glava-meni">
+                <a href="/odjava">Odjava</a>
+            </nav>
+        </header>
+        <div class="postavitev">
+            <!-- meni kmetovalca; za kupca uporabi glava-meni iz narocila.html -->
+            <nav class="stranski-meni">
+                <h2>Moja kmetija</h2>
+                <ul>
+                    <li><a href="/kmetije/{{ current_user.kmetija.id }}">Javni profil</a></li>
+                    <li><a href="/inventar">Inventar</a></li>
+                    <li><a href="/kmetovalec/narocila">Naročila</a></li>
+                </ul>
+            </nav>
+            <main class="vsebina">
+                <div class="vsebina-glava">
+                    <h2>NASLOV</h2>
+                </div>
+                {% if napake %}
+                    <div class="sporocilo">
+                        {% for napaka in napake %}<p>{{ napaka }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+                <div class="tabela-okvir">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Stolpec</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vrstica in vrstice %}
+                                <tr>
+                                    <td>{{ vrstica }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td>Ni podatkov.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

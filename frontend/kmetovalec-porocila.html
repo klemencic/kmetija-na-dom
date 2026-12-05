@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sl">
+    <head>
+        <title>Poročila - Kmetija na dom</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header class="glava">
+            <h1>Kmetija na dom</h1>
+            <nav class="glava-meni">
+                <a href="/odjava">Odjava</a>
+            </nav>
+        </header>
+
+        <div class="postavitev">
+            <nav class="stranski-meni">
+                <h2>Moja kmetija</h2>
+                <ul>
+                    <li><a href="/kmetije/{{ current_user.kmetija.id }}">Javni profil</a></li>
+                    <li><a href="/inventar">Inventar</a></li>
+                    <li><a href="/kmetovalec/narocila">Naročila</a></li>
+                    <li><a href="/kmetovalec/porocila">Poročila</a></li>
+                </ul>
+            </nav>
+
+            <main class="vsebina">
+                <div class="vsebina-glava">
+                    <h2>Poročila</h2>
+                </div>
+                <p class="obvestilo">Zasebno poročilo kmetije {{ current_user.kmetija.naziv }} · Prihodki samo iz zaprtih naročil.</p>
+
+                {% if napake %}
+                <div class="sporocilo">
+                    {% for napaka in napake %}
+                    <p>{{ napaka }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="porocilo-glava">
+                    <form class="porocilo-obdobje" action="/kmetovalec/porocila" method="get">
+                        <div>
+                            <label for="od">Obdobje od</label>
+                            <input type="date" id="od" name="od" value="{{ od }}">
+                        </div>
+                        <div>
+                            <label for="do">Obdobje do</label>
+                            <input type="date" id="do" name="do" value="{{ do }}">
+                        </div>
+                        <button type="submit">Prikaži poročilo</button>
+                    </form>
+
+                    {% if porocilo %}
+                    <section class="porocilo-kartica">
+                        <h3>Prihodki</h3>
+                        <p class="porocilo-znesek">{{ porocilo.prihodek|evro }} €</p>
+                        <p>{{ porocilo.stevilo_narocil }} {{ "zaprto naročilo" if porocilo.stevilo_narocil % 100 == 1 else "zaprti naročili" if porocilo.stevilo_narocil % 100 == 2 else "zaprta naročila" if porocilo.stevilo_narocil % 100 in (3, 4) else "zaprtih naročil" }}</p>
+                    </section>
+                    <section class="porocilo-kartica">
+                        <h3>Prodane količine</h3>
+                        <p class="porocilo-znesek">
+                            {% for enota, kolicina in porocilo.kolicine_po_enotah.items() %}{{ kolicina|kolicina }} {{ enota }}{% if not loop.last %} · {% endif %}{% else %}0{% endfor %}
+                        </p>
+                        <p>Enote niso seštete med seboj</p>
+                    </section>
+                    {% endif %}
+                </div>
+
+                {% if porocilo %}
+                <div class="tabela-okvir">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Izdelek</th>
+                                <th>Prodana količina</th>
+                                <th>Prihodki</th>
+                                <th>Delež prihodkov</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vrstica in porocilo.izdelki %}
+                            <tr>
+                                <td>{{ vrstica.naziv }}</td>
+                                <td>{{ vrstica.kolicina|kolicina }} {{ vrstica.enota }}</td>
+                                <td>{{ vrstica.prihodek|evro }} €</td>
+                                <td>{{ vrstica.delez|odstotek }} %</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4">V izbranem obdobju ni zaprtih naročil.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="obvestilo">Skupaj: {{ porocilo.prihodek|evro }} € · Vir: zaprta naročila od {{ porocilo.od.day }}. {{ porocilo.od.month }}. {{ porocilo.od.year }} do {{ porocilo.do.day }}. {{ porocilo.do.month }}. {{ porocilo.do.year }}. Podatki so vidni samo lastniku kmetije.</p>
+                {% endif %}
+            </main>
+        </div>
+    </body>
+</html>
