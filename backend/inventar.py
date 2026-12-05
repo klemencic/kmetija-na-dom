@@ -1,10 +1,18 @@
+import contextlib
 import os
 import uuid
 from decimal import Decimal, InvalidOperation
 
 from flask import (
-    Blueprint, abort, current_app, flash, redirect, render_template,
-    request, send_from_directory, url_for,
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
 )
 from flask_login import current_user
 
@@ -103,10 +111,8 @@ def _shrani_sliko(datoteka):
 
 def _izbrisi_sliko(ime):
     if ime:
-        try:
+        with contextlib.suppress(FileNotFoundError):
             os.remove(os.path.join(_mapa_slik(), ime))
-        except FileNotFoundError:
-            pass
 
 
 # strani #
@@ -118,12 +124,7 @@ def slika(ime):
 @inventar.route("/inventar")
 @zahteva_vlogo("kmetovalec")
 def seznam():
-    izdelki = (
-        Izdelek.query
-        .filter_by(kmetija_id=_moja_kmetija().id, aktiven=True)
-        .order_by(Izdelek.naziv)
-        .all()
-    )
+    izdelki = Izdelek.query.filter_by(kmetija_id=_moja_kmetija().id, aktiven=True).order_by(Izdelek.naziv).all()
     return render_template("inventar.html", izdelki=izdelki)
 
 
@@ -144,19 +145,21 @@ def dodaj():
     if napake:
         return render_template("izdelek-dodaj.html", podatki=podatki, napake=napake), 400
 
-    db.session.add(Izdelek(
-        kmetija_id=kmetija.id,
-        naziv=podatki["naziv"],
-        kategorija=podatki["kategorija"],
-        opis=podatki["opis"],
-        cena=podatki["_cena"],
-        enota=podatki["enota"],
-        zaloga=podatki["_zaloga"],
-        slika=ime_slike,
-    ))
+    db.session.add(
+        Izdelek(
+            kmetija_id=kmetija.id,
+            naziv=podatki["naziv"],
+            kategorija=podatki["kategorija"],
+            opis=podatki["opis"],
+            cena=podatki["_cena"],
+            enota=podatki["enota"],
+            zaloga=podatki["_zaloga"],
+            slika=ime_slike,
+        )
+    )
     db.session.commit()
 
-    flash(f"Izdelek \"{podatki['naziv']}\" je dodan.")
+    flash(f'Izdelek "{podatki["naziv"]}" je dodan.')
     return redirect(url_for("inventar.seznam"))
 
 
@@ -200,7 +203,7 @@ def uredi(izdelek_id):
     db.session.commit()
     _izbrisi_sliko(stara_slika)
 
-    flash(f"Spremembe izdelka \"{izdelek.naziv}\" so shranjene.")
+    flash(f'Spremembe izdelka "{izdelek.naziv}" so shranjene.')
     return redirect(url_for("inventar.seznam"))
 
 
@@ -215,5 +218,5 @@ def izbrisi(izdelek_id):
     izdelek.aktiven = False
     db.session.commit()
 
-    flash(f"Izdelek \"{izdelek.naziv}\" je odstranjen iz ponudbe.")
+    flash(f'Izdelek "{izdelek.naziv}" je odstranjen iz ponudbe.')
     return redirect(url_for("inventar.seznam"))

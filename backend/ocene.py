@@ -31,12 +31,7 @@ def _razlog_da_ni_mogoce(narocilo, zdaj=None):
 @ocene.route("/narocila")
 @zahteva_vlogo("kupec")
 def moja_narocila():
-    narocila = (
-        Narocilo.query
-        .filter_by(kupec_id=current_user.id)
-        .order_by(Narocilo.datum_narocila.desc())
-        .all()
-    )
+    narocila = Narocilo.query.filter_by(kupec_id=current_user.id).order_by(Narocilo.datum_narocila.desc()).all()
     zdaj = _cas_baze()
     lahko_oceni = {n.id for n in narocila if _razlog_da_ni_mogoce(n, zdaj) is None}
     return render_template("narocila.html", narocila=narocila, lahko_oceni=lahko_oceni)
@@ -62,13 +57,15 @@ def oceni(narocilo_id):
             napake.append("Napišite komentar.")
 
         if not napake:
-            db.session.add(Ocena(
-                narocilo_id=narocilo.id,
-                kupec_id=current_user.id,
-                kmetija_id=narocilo.kmetija_id,
-                ocena=int(ocena),
-                komentar=komentar,
-            ))
+            db.session.add(
+                Ocena(
+                    narocilo_id=narocilo.id,
+                    kupec_id=current_user.id,
+                    kmetija_id=narocilo.kmetija_id,
+                    ocena=int(ocena),
+                    komentar=komentar,
+                )
+            )
             try:
                 db.session.commit()
             except IntegrityError:

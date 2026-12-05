@@ -1,24 +1,72 @@
 # Kmetija na dom
 
+[![CI/CD](https://github.com/klemencic/kmetija-na-dom/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/klemencic/kmetija-na-dom/actions/workflows/ci-cd.yml)
+
 ### Opis
 
 Kmetija na dom je spletna aplikacija in storitev, ki neposredno poveže kmete s kupci njihovih pridelkov oziroma izdelkov. Skozi aplikacijo je možno izbirati kmetije, brskati po inventarju izbrane kmetije, filtrirati izdelke glede na dane kriterije ter naročevati le-te.
 
-Ob oddanem narpčilu kmet pripravi njegovo vsebino ter pozove kupca za prevzem. Ta nato obišče kmetijo in prevzame naročene artikle.
+Ob oddanem naročilu kmet pripravi njegovo vsebino ter pozove kupca za prevzem. Ta nato obišče kmetijo in prevzame naročene artikle.
 
 Namen aplikacije je omogočanje kupcem nakupa sveže, doma pridelane hrane, ki ne prepotuje velikih razdalj, ter kmetom omogočiti pravičen zaslužek.
 
 ### Uporabljene tehnologije
 
-HTML5, CSS, Jinja, Python (+ venv), Flask (+ Flash-Session), PostgreSQL, Docker, Git
+HTML5, CSS, Jinja, Python (+ venv), Flask (+ Flask-Login), PostgreSQL, Docker, Git, GitHub Actions, Render
 
-### Dokumentacija 
+### Dokumentacija
 
-Za dostop in uporabo celotne spletne plikacije so potrebni naslednji koraki:
+Za dostop in uporabo celotne spletne aplikacije so potrebni naslednji koraki:
 1) Pull iz GitHuba na svoj osebni računalnik
 2) Odprite cmd / terminalno okno v direktoriju mape, ki je bila prenesena z GitHuba
 3) Potrebno je zagnati Docker Desktop z komando `docker desktop start`
-4) Nato je potrebno pognati Docker kontejner, ki zažene vse vsebnike z komando `docker compose up`
+4) Nato je potrebno pognati Docker kontejner, ki zažene vse vsebnike z komando `docker compose up --build`
 5) Po končanem zagonu odpremo katerikoli brskalnik in v naslovno vrstico vnesemo `http://localhost`, če se ta ne odzove poskusimo na `http://localhost:5000`
 6) Zdaj bi morali videti naslovno stran spletne aplikacije v katero lahko vstopimo
-7) Da vse skupaj ugasnemmo izvršimo komandi `docker compose stop` ali `docker compose down`, če želimo umakniti kontejner in njegove vsebnike z računalnika, na koncu pa še `docker desktop stop` za zaustavitev Docker pogona
+7) Da vse skupaj ugasnemo izvršimo komandi `docker compose stop` ali `docker compose down`, če želimo umakniti kontejner in njegove vsebnike z računalnika, na koncu pa še `docker desktop stop` za zaustavitev Docker pogona
+
+Pregled projekta ob prevzemu: [`docs/07-pregled-projekta.md`](docs/07-pregled-projekta.md).
+
+### Razvoj, lint in testi
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
+pip install -r backend/requirements-dev.txt
+npm ci                            # stylelint za CSS
+
+# lint
+ruff check . && ruff format --check .     # backend (Python)
+djlint frontend --lint                    # frontend (Jinja predloge)
+npm run lint:css                          # frontend (CSS)
+
+# testi (privzeto SQLite v pomnilniku; za PostgreSQL nastavite TEST_DATABASE_URL)
+pytest --cov
+```
+
+Testi so v `backend/tests/` (poti, poslovna logika, validacije) in `frontend/tests/` (izris predlog, filtri, meni glede na vlogo).
+
+### CI/CD
+
+Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se sproži ob vsakem pull requestu v `main` in ob vsakem pushu na `main`:
+
+| Job | Kaj naredi |
+|---|---|
+| `lint` | `ruff check`, `ruff format --check`, `djlint`, `stylelint` (pip in npm cache) |
+| `build` | preveri zagon aplikacije, zgradi Docker sliki `kmetija-backend` in `kmetija-frontend` (cache plasti `type=gha`), shrani ju kot artefakt `docker-images` |
+| `test` | `pytest` proti PostgreSQL 15 (service container); artefakt `coverage-report` (XML, HTML, JUnit) |
+| `deploy` | samo ob pushu na `main` in če so `lint`, `build`, `test` uspešni; okolje `production`. Naloži sliki iz artefakta, ju objavi na `ghcr.io` in sproži Render deploy hooka |
+
+Odločitev je opisana v [ADR 0007](docs/adr/0007-ci-cd.md). Veja `main` je zaščitena: združitev je mogoča le prek PR z uspešnimi preverbami `lint`, `build` in `test`.
+
+#### Nastavitev namestitve (enkratno)
+
+1. Po prvem uspešnem jobu `deploy` (ali ročno) na GitHubu → *Packages* nastavite paketa `kmetija-na-dom-backend` in `kmetija-na-dom-frontend` na **Public**.
+2. Na [Render](https://render.com) ustvarite:
+   - **PostgreSQL** (Free) in kopirajte *Internal Database URL*,
+   - **Web Service → Existing image** `ghcr.io/klemencic/kmetija-na-dom-backend:latest` z okoljskima spremenljivkama `DATABASE_URL` (iz baze) in `SECRET_KEY` (naključen niz), Health check path `/zdravje`,
+   - **Web Service → Existing image** `ghcr.io/klemencic/kmetija-na-dom-frontend:latest` z okoljsko spremenljivko `BACKEND_URL=https://<backend>.onrender.com`.
+3. Pri obeh storitvah v *Settings → Deploy Hook* kopirajte URL in ga na GitHubu (*Settings → Environments → production*) shranite kot secret `RENDER_DEPLOY_HOOK_BACKEND` oziroma `RENDER_DEPLOY_HOOK_FRONTEND`. V istem okolju dodajte spremenljivko `FRONTEND_URL` (javni URL aplikacije).
+4. Ponovno zaženite job `deploy` (*Actions → Re-run jobs*).
+
+Javni URL aplikacije: *(dopolnite po prvi namestitvi)*

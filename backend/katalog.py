@@ -37,11 +37,7 @@ def izdelki():
 
     kmetija = db.session.get(Kmetija, int(filtri["kmetija_id"])) if filtri["kmetija_id"].isdigit() else None
 
-    poizvedba = (
-        Izdelek.query
-        .join(Kmetija)
-        .filter(Izdelek.aktiven.is_(True), Izdelek.zaloga > 0)
-    )
+    poizvedba = Izdelek.query.join(Kmetija).filter(Izdelek.aktiven.is_(True), Izdelek.zaloga > 0)
 
     if kmetija is not None:
         poizvedba = poizvedba.filter(Izdelek.kmetija_id == kmetija.id)

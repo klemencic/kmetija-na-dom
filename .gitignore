@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node (stylelint)
+node_modules/
+
+# Slike izdelkov pri lokalnem zagonu
+backend/slike/

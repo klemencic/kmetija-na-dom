@@ -21,7 +21,9 @@ def zahteva_vlogo(*vloge):
             if current_user.vloga not in vloge:
                 abort(403)
             return funkcija(*args, **kwargs)
+
         return ovoj
+
     return dekorator
 
 
@@ -98,22 +100,22 @@ def registracija():
     db.session.add(uporabnik)
 
     if uporabnik.vloga == "kmetovalec":
-        db.session.add(Kmetija(
-            kmetovalec=uporabnik,
-            kraj=kraj,
-            naziv=podatki["naziv_kmetije"],
-            tip=podatki["tip"],
-            informacije=podatki["informacije"] or None,
-            naslov=podatki["naslov"],
-        ))
+        db.session.add(
+            Kmetija(
+                kmetovalec=uporabnik,
+                kraj=kraj,
+                naziv=podatki["naziv_kmetije"],
+                tip=podatki["tip"],
+                informacije=podatki["informacije"] or None,
+                naslov=podatki["naslov"],
+            )
+        )
 
     try:
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        return _prikazi_registracijo(
-            podatki, ["Uporabnik s tem e-poštnim naslovom je že registriran."], status=400
-        )
+        return _prikazi_registracijo(podatki, ["Uporabnik s tem e-poštnim naslovom je že registriran."], status=400)
 
     flash("Registracija je uspela. Zdaj se lahko prijavite.")
     return redirect(url_for("auth.prijava"))
@@ -145,9 +147,7 @@ def prijava():
     naslednja = request.form.get("next", "")
 
     uporabnik = Uporabnik.query.filter_by(email=email).first()
-    geslo_pravilno = uporabnik is not None and bcrypt.checkpw(
-        geslo.encode("utf-8"), uporabnik.geslo.encode("utf-8")
-    )
+    geslo_pravilno = uporabnik is not None and bcrypt.checkpw(geslo.encode("utf-8"), uporabnik.geslo.encode("utf-8"))
 
     if not geslo_pravilno:
         return render_template(

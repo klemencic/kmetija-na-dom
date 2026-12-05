@@ -17,7 +17,9 @@ services:
 
   # flask #
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: kmetija_backend
     restart: always
     ports:
@@ -37,11 +39,15 @@ services:
 
   # nginx #
   frontend:
-    build: ./frontend
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     container_name: kmetija_frontend
     restart: always
     ports:
       - "80:80"
+    environment:
+      - BACKEND_URL=http://backend:5000
     depends_on:
       - backend
 
