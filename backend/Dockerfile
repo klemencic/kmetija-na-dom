@@ -1,5 +1,5 @@
 # Gradi se iz korena repozitorija: docker build -f backend/Dockerfile .
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

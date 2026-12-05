@@ -2,12 +2,12 @@
 name = "kmetija-na-dom"
 version = "1.0.0"
 description = "Spletna aplikacija, ki neposredno poveže kmete s kupci."
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 # ruff: lint in formatter za backend (Python) #
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py312"
 src = ["backend"]
 
 [tool.ruff.lint]
