@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sl">
+    <head>
+        <title>Izbriši certifikat - Kmetija na dom</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header class="glava">
+            <h1>Kmetija na dom</h1>
+            <nav class="glava-meni">
+                <a href="/odjava">Odjava</a>
+            </nav>
+        </header>
+
+        <div class="postavitev">
+            <nav class="stranski-meni">
+                <h2>Moja kmetija</h2>
+                <ul>
+                    <li><a href="/kmetije/{{ current_user.kmetija.id }}">Javni profil</a></li>
+                    <li><a href="/inventar">Inventar</a></li>
+                    <li><a href="/kmetovalec/narocila">Naročila</a></li>
+                    <li><a href="/kmetovalec/porocila">Poročila</a></li>
+                    <li><a href="/kmetovalec/certifikati">Certifikati</a></li>
+                </ul>
+            </nav>
+
+            <main class="vsebina">
+                <div class="potrditev-okvir">
+                    <h2>Izbriši certifikat</h2>
+
+                    <p>Ali res želite izbrisati certifikat <strong>{{ certifikat.naziv }}</strong>?</p>
+                    <p>Certifikat bo trajno odstranjen s profila kmetije.</p>
+
+                    <div class="gumbi">
+                        <form action="/kmetovalec/certifikati/{{ certifikat.id }}/izbrisi" method="post">
+                            <button type="submit">Izbriši</button>
+                        </form>
+
+                        <form action="/kmetovalec/certifikati" method="get">
+                            <button type="submit">Prekliči</button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

@@ -107,6 +107,9 @@ class Kmetija(db.Model):
     izdelki = db.relationship("Izdelek", back_populates="kmetija")
     narocila = db.relationship("Narocilo", back_populates="kmetija")
     ocene = db.relationship("Ocena", back_populates="kmetija")
+    certifikati = db.relationship(
+        "Certifikat", back_populates="kmetija", order_by="Certifikat.naziv", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (db.CheckConstraint(_v_seznamu("tip", TIPI_KMETIJE), name="ck_kmetija_tip"),)
 
@@ -192,3 +195,17 @@ class Ocena(db.Model):
     kmetija = db.relationship("Kmetija", back_populates="ocene")
 
     __table_args__ = (db.CheckConstraint("ocena BETWEEN 1 AND 5", name="ck_ocena_vrednost"),)
+
+
+class Certifikat(db.Model):
+    __tablename__ = "certifikat"
+
+    id = db.Column(db.Integer, primary_key=True)
+    kmetija_id = db.Column(db.Integer, db.ForeignKey("kmetija.id"), nullable=False, index=True)
+    naziv = db.Column(db.String(150), nullable=False)
+    opis = db.Column(db.Text, nullable=False)
+    datum_dodajanja = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+
+    kmetija = db.relationship("Kmetija", back_populates="certifikati")
+
+    __table_args__ = (db.UniqueConstraint("kmetija_id", "naziv", name="uq_certifikat_naziv"),)

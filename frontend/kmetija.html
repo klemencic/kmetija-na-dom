@@ -16,6 +16,7 @@
                     <li><a href="/inventar">Inventar</a></li>
                     <li><a href="/kmetovalec/narocila">Naročila</a></li>
                     <li><a href="/kmetovalec/porocila">Poročila</a></li>
+                    <li><a href="/kmetovalec/certifikati">Certifikati</a></li>
                     {% else %}
                     <li><a href="/kmetije">Kmetije</a></li>
                     <li><a href="/izdelki">Izdelki</a></li>
@@ -70,6 +71,18 @@
                     <input type="hidden" name="kmetija_id" value="{{ kmetija.id }}">
                     <button type="submit">Brskaj po artiklih</button>
                 </form>
+            </section>
+
+            <section class="kmetija-certifikati">
+                <h3>Certifikati kakovosti</h3>
+                {% for certifikat in kmetija.certifikati %}
+                <article class="certifikat">
+                    <p class="certifikat-naziv">{{ certifikat.naziv }}</p>
+                    <p>{{ certifikat.opis }}</p>
+                </article>
+                {% else %}
+                <p>Kmetija nima navedenih certifikatov.</p>
+                {% endfor %}
             </section>
 
             <section class="kmetija-ocene">

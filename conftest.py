@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "backend"))
 
 from app import create_app  # noqa: E402
 from auth import zgosti_geslo  # noqa: E402
-from models import Izdelek, Kmetija, Kraj, Narocilo, NarociloIzdelek, Uporabnik, db  # noqa: E402
+from models import Certifikat, Izdelek, Kmetija, Kraj, Narocilo, NarociloIzdelek, Uporabnik, db  # noqa: E402
 
 GESLO = "geslo123"
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
@@ -110,6 +110,13 @@ class Tovarna:
             db.session.add(n)
             db.session.commit()
             return n.id
+
+    def certifikat(self, kmetija_id, naziv="Ekološka pridelava", opis="Certifikat Zveze ekoloških kmetov."):
+        with self.app.app_context():
+            c = Certifikat(kmetija_id=kmetija_id, naziv=naziv, opis=opis)
+            db.session.add(c)
+            db.session.commit()
+            return c.id
 
     def zapri_v_bazi_pred(self, narocilo_id, pred: timedelta):
         """Nastavi datum zaprtja relativno na čas baze (PostgreSQL in SQLite imata lahko različen pas)."""

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="sl">
+    <head>
+        <title>Certifikati kakovosti - Kmetija na dom</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header class="glava">
+            <h1>Kmetija na dom</h1>
+            <nav class="glava-meni">
+                <a href="/odjava">Odjava</a>
+            </nav>
+        </header>
+
+        <div class="postavitev">
+            <nav class="stranski-meni">
+                <h2>Moja kmetija</h2>
+                <ul>
+                    <li><a href="/kmetije/{{ current_user.kmetija.id }}">Javni profil</a></li>
+                    <li><a href="/inventar">Inventar</a></li>
+                    <li><a href="/kmetovalec/narocila">Naročila</a></li>
+                    <li><a href="/kmetovalec/porocila">Poročila</a></li>
+                    <li><a href="/kmetovalec/certifikati">Certifikati</a></li>
+                </ul>
+            </nav>
+
+            <main class="vsebina">
+                <div class="vsebina-glava">
+                    <h2>Certifikati kakovosti</h2>
+                </div>
+                <p class="obvestilo">Certifikati so javno vidni vsem kupcem na profilu vaše kmetije.</p>
+
+                {% with sporocila = get_flashed_messages() %}
+                {% if sporocila %}
+                <div class="sporocilo">
+                    {% for sporocilo in sporocila %}
+                    <p>{{ sporocilo }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <div class="tabela-okvir">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Naziv</th>
+                                <th>Opis</th>
+                                <th>Dejanja</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for certifikat in certifikati %}
+                            <tr>
+                                <td>{{ certifikat.naziv }}</td>
+                                <td>{{ certifikat.opis }}</td>
+                                <td>
+                                    <div class="dejanja">
+                                        <a href="/kmetovalec/certifikati/{{ certifikat.id }}/uredi">Uredi</a>
+                                        <a href="/kmetovalec/certifikati/{{ certifikat.id }}/izbrisi">Izbriši</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3">Kmetija še nima certifikatov.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <section class="certifikat-obrazec">
+                    <h3>Dodaj certifikat</h3>
+                    {% if napake %}
+                    <div class="sporocilo">
+                        <ul>
+                            {% for napaka in napake %}
+                            <li>{{ napaka }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form action="/kmetovalec/certifikati" method="post">
+                        <div class="polje">
+                            <label for="naziv">Naziv certifikata</label>
+                            <input type="text" id="naziv" name="naziv" maxlength="150" value="{{ podatki.naziv }}" required>
+                        </div>
+
+                        <div class="polje">
+                            <label for="opis">Opis</label>
+                            <textarea id="opis" name="opis" rows="4" maxlength="2000" required>{{ podatki.opis }}</textarea>
+                        </div>
+
+                        <div class="gumbi">
+                            <button type="submit">Dodaj certifikat</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>
