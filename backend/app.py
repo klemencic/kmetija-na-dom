@@ -2,9 +2,10 @@ import os
 from decimal import Decimal
 
 import click
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 from flask_login import LoginManager
 
+from api import api
 from auth import auth, zgosti_geslo
 from certifikati import certifikati
 from inventar import inventar
@@ -80,6 +81,8 @@ def create_app(nastavitve=None):
 
     @login_manager.unauthorized_handler
     def neprijavljen():
+        if request.path.startswith("/api/"):
+            return jsonify(napaka="Prijava je potrebna (POST /prijava)."), 401
         return redirect(url_for("vstopna_stran"))
 
     @app.after_request
@@ -98,6 +101,7 @@ def create_app(nastavitve=None):
     app.register_blueprint(kmetije)
     app.register_blueprint(porocila)
     app.register_blueprint(certifikati)
+    app.register_blueprint(api)
 
     # filtri za predloge #
     app.add_template_filter(evro, "evro")

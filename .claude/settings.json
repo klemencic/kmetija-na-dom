@@ -26,7 +26,11 @@
       "Bash(docker compose logs:*)",
       "mcp__github__get_*",
       "mcp__github__list_*",
-      "mcp__github__search_*"
+      "mcp__github__search_*",
+      "mcp__kmetija__isci_izdelke",
+      "mcp__kmetija__moj_inventar",
+      "mcp__kmetija__seznam_narocil",
+      "mcp__kmetija__porocilo_prodaje"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -44,7 +48,10 @@
       "Edit(.stylelintrc.json)",
       "Edit(.mcp.json)",
       "Edit(.claude/settings.json)",
-      "Edit(docs/adr/000[1-7]-*.md)"
+      "Edit(docs/adr/000[1-7]-*.md)",
+      "mcp__kmetija__posodobi_izdelek",
+      "mcp__kmetija__spremeni_stanje_narocila",
+      "mcp__kmetija__dodaj_certifikat"
     ],
     "deny": [
       "Read(**/.env)",

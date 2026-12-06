@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from models import Izdelek, db
-from porocila import _preberi_obdobje, izracunaj_porocilo
+from porocila import izracunaj_porocilo, preberi_obdobje
 
 NOV_1 = date(2026, 11, 1)
 NOV_30 = date(2026, 11, 30)
@@ -120,8 +120,8 @@ def test_prazno_obdobje(app, prodaja):
 
 # obdobje (Z4, Z5, K6) #
 def test_privzeto_obdobje_zadnjih_30_dni():
-    assert _preberi_obdobje({}, danes=date(2026, 12, 5)) == (date(2026, 11, 6), date(2026, 12, 5), [])
-    assert _preberi_obdobje({"do": "2026-11-30"}, danes=date(2026, 12, 5))[:2] == (date(2026, 11, 1), NOV_30)
+    assert preberi_obdobje({}, danes=date(2026, 12, 5)) == (date(2026, 11, 6), date(2026, 12, 5), [])
+    assert preberi_obdobje({"do": "2026-11-30"}, danes=date(2026, 12, 5))[:2] == (date(2026, 11, 1), NOV_30)
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ def test_privzeto_obdobje_zadnjih_30_dni():
     ],
 )
 def test_neveljavno_obdobje(parametri, napaka):
-    _, _, napake = _preberi_obdobje(parametri, danes=date(2026, 12, 5))
+    _, _, napake = preberi_obdobje(parametri, danes=date(2026, 12, 5))
 
     assert len(napake) == 1
     assert napaka in napake[0]

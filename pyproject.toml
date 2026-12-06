@@ -14,7 +14,7 @@ src = ["backend"]
 select = ["E", "W", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["api", "app", "auth", "certifikati", "inventar", "katalog", "kmet_narocila", "kmetije", "models", "nakup", "ocene", "porocila", "razdalje", "seme"]
+known-first-party = ["api", "app", "auth", "certifikati", "inventar", "katalog", "kmet_narocila", "kmetije", "models", "nakup", "ocene", "porocila", "razdalje", "seme", "streznik"]
 
 # djlint: lint za Jinja predloge (frontend) #
 [tool.djlint]
@@ -26,16 +26,16 @@ ignore = "H030,J018"
 
 # pytest + pokritost #
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "frontend/tests"]
-pythonpath = ["backend"]
+testpaths = ["backend/tests", "frontend/tests", "mcp-server/tests"]
+pythonpath = ["backend", "mcp-server"]
 addopts = "-ra"
 filterwarnings = [
     "ignore:Dialect sqlite\\+pysqlite does \\*not\\* support Decimal objects natively:sqlalchemy.exc.SAWarning",
 ]
 
 [tool.coverage.run]
-source = ["backend"]
-omit = ["backend/tests/*"]
+source = ["backend", "mcp-server"]
+omit = ["backend/tests/*", "mcp-server/tests/*"]
 
 [tool.coverage.report]
 show_missing = true

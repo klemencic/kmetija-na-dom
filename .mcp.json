@@ -3,14 +3,34 @@
     "github": {
       "command": "docker",
       "args": [
-        "run", "-i", "--rm",
-        "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
-        "-e", "GITHUB_TOOLSETS",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "-e",
+        "GITHUB_TOOLSETS",
         "ghcr.io/github/github-mcp-server"
       ],
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}",
         "GITHUB_TOOLSETS": "context,repos,pull_requests,actions"
+      }
+    },
+    "kmetija": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--no-project",
+        "--with-requirements",
+        "mcp-server/requirements.txt",
+        "python",
+        "mcp-server/streznik.py"
+      ],
+      "env": {
+        "KMETIJA_API_URL": "${KMETIJA_API_URL:-http://localhost}",
+        "KMETIJA_EMAIL": "${KMETIJA_EMAIL}",
+        "KMETIJA_GESLO": "${KMETIJA_GESLO}"
       }
     }
   }
